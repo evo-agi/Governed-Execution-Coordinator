@@ -1086,7 +1086,9 @@ def test_historical_p1_contract_is_not_current_whole_repo_status() -> None:
 
 
 def test_worker_boundary_separates_current_implementation_from_target() -> None:
-    agents = _compact(_text("AGENTS.md"))
+    # AGENTS.md now holds only the repository rules; its RW0-D1 status entry is
+    # in its record as of commit aa8104f, kept unchanged in history/.
+    agents = _compact(_text("history/agents-md-at-aa8104f.md"))
     architecture = _compact(_text(".docs/architecture.md"))
     durable = _compact(_text(".docs/durable-state-model.md"))
     worker = _compact(_text(".docs/worker-execution-boundary.md"))

@@ -541,7 +541,9 @@ def test_current_schema_status_positive_controls_remain_accepted(
 
 
 def test_agents_current_schema_status_is_consistent_with_c2a_history() -> None:
-    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    # AGENTS.md now holds only the repository rules; this status wording is in
+    # its record as of commit aa8104f, kept unchanged in history/.
+    agents = (ROOT / "history/agents-md-at-aa8104f.md").read_text(encoding="utf-8")
     normalized = " ".join(agents.split())
     for wording in AGENTS_CURRENT_SCHEMA_WORDING:
         assert wording in normalized
