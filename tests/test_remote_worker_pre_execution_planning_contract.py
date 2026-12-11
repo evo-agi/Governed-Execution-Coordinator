@@ -4021,9 +4021,11 @@ _CROSS_REFERENCE_STALE_CURRENT_PHRASES = (
     "fresh independent audit remains required",
     "implementation evidence pending fresh independent audit",
 )
+# AGENTS.md now holds only the repository rules; its cross-reference blocks are
+# in its record as of commit aa8104f, kept unchanged in history/.
 _CROSS_REFERENCE_OWNER_INVENTORY = (
     _CrossReferenceOwnerSpec(
-        "AGENTS.md",
+        "history/agents-md-at-aa8104f.md",
         ((1, "NWP Coordinator Agent Rules"), (2, _CROSS_REFERENCE_HEADING)),
         (2, "Pre-I/O VS1A cleanup invariant"),
         (

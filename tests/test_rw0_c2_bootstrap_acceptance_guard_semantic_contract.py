@@ -20,6 +20,15 @@ from test_rw0_c2_durable_progression_decision_semantic_contract import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
+
+# AGENTS.md now holds only the repository rules. The bytes this file pins under
+# the name AGENTS.md are AGENTS.md as of commit aa8104f, kept unchanged in
+# history/agents-md-at-aa8104f.md, so every pinned read of that name goes there.
+AGENTS_HISTORY = 'history/agents-md-at-aa8104f.md'
+
+
+def _pinned_path(relative_path):
+    return ROOT / (AGENTS_HISTORY if relative_path == 'AGENTS.md' else relative_path)
 GUARD = '.docs/rw0-c2-bootstrap-acceptance-guard-semantic-contract.md'
 C2 = '.docs/rw0-c2-durable-progression-decision-semantic-contract.md'
 HUMAN_BEGIN = '<!-- RW0_C2_BOOTSTRAP_GUARD_HUMAN_BEGIN -->'
@@ -454,7 +463,7 @@ def test_guard_inventory_and_two_owner_split(guard, decision):
     for relative in ('AGENTS.md', 'README.md', '.docs/architecture.md', '.docs/c2a-first-slice-semantic-protocol-contract.md',
                      '.docs/rw0-remote-worker-contact-phase-entry.md', '.docs/rw0-b1-pure-phase-values.md',
                      '.docs/c2b-durable-development-state.md', '.docs/c2b3-program-initialization.md'):
-        text = (ROOT / relative).read_text()
+        text = _pinned_path(relative).read_text()
         _require(GUARD in text or 'under the guard owner' in text, 'guard:projection_route:' + relative)
 
 
@@ -733,7 +742,7 @@ def test_four_document_guard_projection():
     end = '<!-- COORDINATOR_RW0_PHASE_ENTRY_CROSS_REFERENCE_END -->'
     bodies = []
     for relative in ('.docs/autonomous-software-development-operating-model.md', '.docs/worker-execution-boundary.md', '.docs/authority-boundaries.md', '.docs/durable-state-model.md'):
-        payload = (ROOT / relative).read_bytes()
+        payload = _pinned_path(relative).read_bytes()
         if relative in ('.docs/worker-execution-boundary.md', '.docs/durable-state-model.md'):
             # Compare the exact historical shared projection after verifying
             # its separately governed, owner-local current C2 successor.
@@ -863,7 +872,7 @@ def _assert_capability_semantic_source(text):
 
 def _assert_capability_documents_integrity():
     for pid, reference in GUARD_CAPABILITY_EXPECTED.items():
-        data = (ROOT / reference['path']).read_bytes()
+        data = _pinned_path(reference['path']).read_bytes()
         if pid in ('P11', 'P12', 'P13'):
             data = _rw0_normal_terminal_status_predecessor(
                 reference['path'], data,
@@ -2199,7 +2208,7 @@ def test_rw0_cancel_status_exact_25_owner_successor() -> None:
         _RW0_ANCHOR_POST_MERGE_STATUS_IDENTITIES)
     assert len(_RW0_CANCEL_STATUS_CURRENT_IDENTITIES) == 25
     for relative_path in _RW0_CANCEL_STATUS_CURRENT_IDENTITIES:
-        _rw0_cancel_status_predecessor(relative_path, (ROOT / relative_path).read_bytes())
+        _rw0_cancel_status_predecessor(relative_path, _pinned_path(relative_path).read_bytes())
 
 
 @pytest.mark.parametrize('case,boundary', (
@@ -2208,7 +2217,7 @@ def test_rw0_cancel_status_exact_25_owner_successor() -> None:
 ))
 def test_rw0_cancel_status_exact_negative_specimens(case: str, boundary: str) -> None:
     path = 'AGENTS.md'
-    current = (ROOT / path).read_bytes()
+    current = _pinned_path(path).read_bytes()
     predecessor = _rw0_cancel_status_predecessor(path, current)
     suffix = current[len(predecessor):]
     if case == 'missing':
@@ -2395,7 +2404,7 @@ def test_rw0_post_merge_status_exact_25_document_successor() -> None:
     assert len(_RW0_POST_MERGE_CROSS_STAGE_PATHS) == 3
     additions = []
     for relative_path in _RW0_POST_MERGE_STATUS_IDENTITIES:
-        payload = (ROOT / relative_path).read_bytes()
+        payload = _pinned_path(relative_path).read_bytes()
         assert payload.count(
             b'\n<!-- RW0_TERMINAL_ANCHOR_0009_STATUS_SUCCESSOR_BEGIN -->\n') == 1
         predecessor, addition = _rw0_post_merge_status_predecessor(
@@ -2415,7 +2424,7 @@ def test_rw0_post_merge_status_exact_25_document_successor() -> None:
 ))
 def test_rw0_post_merge_status_exact_negative_specimens(case: str, boundary: str) -> None:
     path = 'AGENTS.md'
-    current = _strip_rw0_anchor_0009_status(path, (ROOT / path).read_bytes())
+    current = _strip_rw0_anchor_0009_status(path, _pinned_path(path).read_bytes())
     predecessor, addition = _rw0_post_merge_status_predecessor(path, current)
     if case == 'missing':
         changed = predecessor
@@ -2451,7 +2460,7 @@ def test_rw0_post_merge_status_exact_negative_specimens(case: str, boundary: str
 ))
 def test_rw0_post_merge_status_semantic_negative_specimens(case: str) -> None:
     _predecessor, addition = _rw0_post_merge_status_predecessor(
-        'AGENTS.md', (ROOT / 'AGENTS.md').read_bytes())
+        'AGENTS.md', _pinned_path('AGENTS.md').read_bytes())
     claim = {
         'current_head': b'3be0096c163b456c9975326be3eb2c30d2b4bbd1 is permanently the current containing HEAD',
         'full_rerun': b'9,597-test selector-free FULL record was rerun during integration',
@@ -2544,7 +2553,7 @@ def test_rw0_anchor_post_merge_status_exact_25_document_successor() -> None:
         _RW0_POST_MERGE_STATUS_IDENTITIES)
     additions = []
     for relative_path in _RW0_ANCHOR_POST_MERGE_STATUS_IDENTITIES:
-        payload = (ROOT / relative_path).read_bytes()
+        payload = _pinned_path(relative_path).read_bytes()
         predecessor, addition = _rw0_anchor_post_merge_status_predecessor(
             relative_path, payload)
         _rw0_post_merge_status_predecessor(relative_path, predecessor)
@@ -2568,7 +2577,7 @@ def test_rw0_anchor_post_merge_status_exact_negative_specimens(
     case: str, boundary: str,
 ) -> None:
     path = 'AGENTS.md'
-    current = _rw0_cancel_status_predecessor(path, (ROOT / path).read_bytes())
+    current = _rw0_cancel_status_predecessor(path, _pinned_path(path).read_bytes())
     predecessor, addition = _rw0_anchor_post_merge_status_predecessor(
         path, current)
     if case == 'missing':
@@ -2618,7 +2627,7 @@ def test_rw0_anchor_post_merge_status_semantic_negative_specimens(
     case: str, claim: bytes,
 ) -> None:
     _predecessor, addition = _rw0_anchor_post_merge_status_predecessor(
-        'AGENTS.md', (ROOT / 'AGENTS.md').read_bytes())
+        'AGENTS.md', _pinned_path('AGENTS.md').read_bytes())
     changed = addition.replace(_RW0_ANCHOR_POST_MERGE_END,
                                claim + b'\n' + _RW0_ANCHOR_POST_MERGE_END, 1)
     assert changed != addition, case
@@ -2631,7 +2640,7 @@ def test_rw0_anchor_post_merge_status_semantic_negative_specimens(
 
 def test_rw0_anchor_post_merge_status_missing_required_semantic() -> None:
     _predecessor, addition = _rw0_anchor_post_merge_status_predecessor(
-        'AGENTS.md', (ROOT / 'AGENTS.md').read_bytes())
+        'AGENTS.md', _pinned_path('AGENTS.md').read_bytes())
     changed = addition.replace(b'artificial_offline_normal.v1',
                                b'artificial_offline_normal.v2', 1)
     assert changed != addition
@@ -2780,7 +2789,7 @@ def test_rw0_local_terminal_status_successor_preserves_all_committed_documents()
     assert len(_RW0_LOCAL_TERMINAL_STATUS_IDENTITIES) == 22
     for relative_path in _RW0_LOCAL_TERMINAL_STATUS_IDENTITIES:
         predecessor, addition = _rw0_local_terminal_status_predecessor(
-            relative_path, (ROOT / relative_path).read_bytes(),
+            relative_path, _pinned_path(relative_path).read_bytes(),
             boundary='guard:rw0_local_terminal_status')
         assert predecessor and addition
         _assert_rw0_local_terminal_status_semantics(addition)
@@ -2799,7 +2808,7 @@ def test_rw0_local_terminal_status_successor_preserves_all_committed_documents()
 def test_rw0_local_terminal_status_exact_negative_controls(case: str, boundary: str) -> None:
     relative_path = 'AGENTS.md'
     current, _post_merge_status = _rw0_post_merge_status_predecessor(
-        relative_path, (ROOT / relative_path).read_bytes())
+        relative_path, _pinned_path(relative_path).read_bytes())
     predecessor, addition = _rw0_local_terminal_status_predecessor(
         relative_path, current, boundary='guard:rw0_local_terminal_status')
     if case == 'omitted':
@@ -2947,7 +2956,7 @@ def _assert_rw0_c2_status_semantics(status: bytes) -> None:
 def test_rw0_c2_status_successor_reconstructs_all_committed_predecessors() -> None:
     assert len(_RW0_C2_STATUS_DOCUMENT_IDENTITIES) == 13
     for relative_path in _RW0_C2_STATUS_DOCUMENT_IDENTITIES:
-        payload = (ROOT / relative_path).read_bytes()
+        payload = _pinned_path(relative_path).read_bytes()
         predecessor, status = _rw0_c2_status_predecessor(relative_path, payload)
         assert predecessor and status
         _assert_rw0_c2_status_semantics(status)
@@ -2996,7 +3005,7 @@ def test_rw0_c2_status_successor_current_private_contract_and_nonclaims() -> Non
 ))
 def test_rw0_c2_status_successor_exact_negative_specimens(case, boundary) -> None:
     path = 'AGENTS.md'
-    original = (ROOT / path).read_bytes()
+    original = _pinned_path(path).read_bytes()
     # These specimens target the older P0/P1 status predicate, so first peel
     # the later fixed local-commit block without changing the historical oracle.
     candidate_stage, _local_status = _rw0_local_terminal_status_predecessor(
@@ -3140,13 +3149,13 @@ def test_rw0_terminal_cross_stage_repair_reconstructs_exact_three_predecessors()
     additions = []
     for relative_path in _RW0_TERMINAL_CROSS_STAGE_REPAIR_IDENTITIES:
         predecessor, addition = _rw0_terminal_cross_stage_repair_predecessor(
-            relative_path, (ROOT / relative_path).read_bytes())
+            relative_path, _pinned_path(relative_path).read_bytes())
         _require(predecessor and addition, 'guard:rw0_terminal_cross_stage_repair:presence')
         _assert_rw0_terminal_cross_stage_repair_semantics(addition)
         additions.append(addition)
         # The older six-owner P0/P1 check must still reach its exact prior
         # current identity, marker, insertion, and historical predecessor.
-        _rw0_c2_current_drift_predecessor(relative_path, (ROOT / relative_path).read_bytes())
+        _rw0_c2_current_drift_predecessor(relative_path, _pinned_path(relative_path).read_bytes())
     assert len(additions) == 3 and additions[0] == additions[1] == additions[2]
 
 
@@ -3158,7 +3167,7 @@ def test_rw0_terminal_cross_stage_repair_reconstructs_exact_three_predecessors()
 def test_rw0_terminal_cross_stage_repair_exact_negative_controls(case: str) -> None:
     path = '.docs/rw0-b2-wire-protocol.md'
     current, _post_merge_status = _rw0_post_merge_status_predecessor(
-        path, (ROOT / path).read_bytes())
+        path, _pinned_path(path).read_bytes())
     predecessor, addition = _rw0_terminal_cross_stage_repair_predecessor(path, current)
     prior_begin = b'<!-- RW0_C2_P0_P1_LOCAL_COMMIT_STATUS_SUCCESSOR_BEGIN -->'
     if case == 'omitted':
@@ -3424,7 +3433,7 @@ def _assert_rw0_c2_repair_status_semantics(relative_path: str, addition: bytes) 
 def test_rw0_c2_current_drift_six_owner_local_successors_and_predecessors() -> None:
     assert len(_RW0_C2_REPAIR_IDENTITIES) == 6
     for relative_path in _RW0_C2_REPAIR_IDENTITIES:
-        path = ROOT / relative_path
+        path = _pinned_path(relative_path)
         metadata = path.lstat()
         _require(path.is_file() and not path.is_symlink() and
                  (metadata.st_mode & 0o7777) == 0o644,
@@ -3443,7 +3452,7 @@ def test_rw0_c2_current_drift_six_owner_local_successors_and_predecessors() -> N
 ))
 def test_rw0_c2_current_drift_exact_negative_specimens(case: str, boundary: str) -> None:
     path = '.docs/durable-state-model.md'
-    current = (ROOT / path).read_bytes()
+    current = _pinned_path(path).read_bytes()
     original = _rw0_normal_terminal_status_predecessor(
         path, current, boundary='guard:rw0_c2_repair')
     _previous, addition = _rw0_c2_current_drift_predecessor(path, current)
@@ -3470,7 +3479,7 @@ def test_rw0_c2_current_drift_exact_negative_specimens(case: str, boundary: str)
 ))
 @pytest.mark.parametrize('case', ('before_end', 'inside_shared_body'))
 def test_rw0_c2_current_drift_shared_architecture_map_placement_negatives(path: str, case: str) -> None:
-    predecessor, addition = _rw0_c2_current_drift_predecessor(path, (ROOT / path).read_bytes())
+    predecessor, addition = _rw0_c2_current_drift_predecessor(path, _pinned_path(path).read_bytes())
     block = addition[1:]
     if case == 'before_end':
         position = predecessor.index(_RW0_C2_REPAIR_IDENTITIES[path]['anchor'].encode())
@@ -3478,7 +3487,7 @@ def test_rw0_c2_current_drift_shared_architecture_map_placement_negatives(path: 
         begin = b'<!-- COORDINATOR_RW0_PHASE_ENTRY_CROSS_REFERENCE_BEGIN -->\n'
         position = predecessor.index(begin) + len(begin)
     changed = predecessor[:position] + block + b'\n' + predecessor[position:]
-    _require(changed != (ROOT / path).read_bytes(), 'guard:rw0_c2_repair:negative_specimen')
+    _require(changed != _pinned_path(path).read_bytes(), 'guard:rw0_c2_repair:negative_specimen')
     with pytest.raises(AssertionError, match='^guard:rw0_c2_repair:location:' + re.escape(path) + '$'):
         _rw0_c2_current_drift_reconstruct_unsealed(path, changed)
 
@@ -3492,7 +3501,7 @@ def test_rw0_c2_current_drift_shared_architecture_map_placement_negatives(path: 
 ))
 def test_rw0_c2_current_drift_semantic_negative_specimens(case: str, boundary: str) -> None:
     path = '.docs/rw0-c2-scope-admission-provisioning-contract.md'
-    _previous, addition = _rw0_c2_current_drift_predecessor(path, (ROOT / path).read_bytes())
+    _previous, addition = _rw0_c2_current_drift_predecessor(path, _pinned_path(path).read_bytes())
     if case == 'accepted_tree':
         changed = addition.replace(b'161ed4b544baf970cc26428b9805a106ea0f3edf', b'0' * 40, 1)
     elif case == 'local_commit':

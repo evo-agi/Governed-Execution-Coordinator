@@ -1278,7 +1278,9 @@ def test_b3c4a_is_consumed_only_by_private_b3c4b_runtime_and_current_public_boun
 def test_docs_pin_b3c4a_boundary_and_follow_on_tranches() -> None:
     doc_paths = (
         ROOT / ".docs/b3c4a-transition-write-and-commit-contracts.md",
-        ROOT / "AGENTS.md",
+        # AGENTS.md now holds only the repository rules; its B3c4a status entry
+        # is in its record as of commit aa8104f, kept unchanged in history/.
+        ROOT / "history/agents-md-at-aa8104f.md",
         ROOT / "README.md",
         ROOT / ".docs/architecture.md",
         ROOT / ".docs/b3-transition-persistence-contract.md",

@@ -17,7 +17,10 @@ from test_rw0_c2_bootstrap_acceptance_guard_semantic_contract import (
 ROOT = Path(__file__).resolve().parents[1]
 OWNER_PATH = ROOT / ".docs" / "c2b-durable-development-state.md"
 README_PATH = ROOT / "README.md"
-AGENTS_PATH = ROOT / "AGENTS.md"
+# AGENTS.md now holds only the repository rules; its implementation-status
+# record as of commit aa8104f, which the checks below read, is kept unchanged
+# in history/agents-md-at-aa8104f.md.
+AGENTS_PATH = ROOT / "history" / "agents-md-at-aa8104f.md"
 READER_STATUS_PATH = ROOT / ".docs" / "c2b2-private-readers.md"
 INITIALIZATION_STATUS_PATH = ROOT / ".docs" / "c2b3-program-initialization.md"
 DURABLE_STATUS_PATH = ROOT / ".docs" / "durable-state-model.md"

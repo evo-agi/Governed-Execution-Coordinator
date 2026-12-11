@@ -154,8 +154,10 @@ def test_b3c0a_document_status_scope_and_future_staging_are_static_only() -> Non
     assert "temporary managed schema-0001 graphs" not in doc
     assert "executable transition proof, or migration 0002" not in doc
 
+    # AGENTS.md now holds only the repository rules; its B3c0a status entry is
+    # in its record as of commit aa8104f, kept unchanged in history/.
     for path in (
-        "AGENTS.md",
+        "history/agents-md-at-aa8104f.md",
         "README.md",
         ".docs/architecture.md",
         ".docs/durable-state-model.md",

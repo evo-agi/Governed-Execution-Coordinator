@@ -24,6 +24,15 @@ from ge_nwp_coordinator._rw0_worker_mechanism_capability_values import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
+
+# AGENTS.md now holds only the repository rules. The bytes this file pins under
+# the name AGENTS.md are AGENTS.md as of commit aa8104f, kept unchanged in
+# history/agents-md-at-aa8104f.md, so every pinned read of that name goes there.
+AGENTS_HISTORY = 'history/agents-md-at-aa8104f.md'
+
+
+def _pinned_path(relative_path):
+    return ROOT / (AGENTS_HISTORY if relative_path == 'AGENTS.md' else relative_path)
 SOURCE = ROOT / "src/ge_nwp_coordinator/_rw0_worker_mechanism_capability_values.py"
 PACKAGE = ROOT / "src/ge_nwp_coordinator"
 OWNER = ROOT / ".docs/rw0-b2-capability.md"
@@ -342,7 +351,7 @@ def _protected_historical_bytes(relative_path: str, payload: bytes) -> bytes:
 def test_rw0_normal_terminal_successor_reconstructs_protected_predecessor(
     relative_path: str,
 ) -> None:
-    current = (ROOT / relative_path).read_bytes()
+    current = _pinned_path(relative_path).read_bytes()
     if relative_path in _RW0_LOCAL_TERMINAL_CAPABILITY_IDENTITIES:
         current, _post_merge_status = _rw0_post_merge_status_predecessor(
             relative_path, current)
@@ -361,7 +370,7 @@ def test_rw0_normal_terminal_successor_reconstructs_protected_predecessor(
 
 
 def _p11_historical_bytes() -> bytes:
-    return _protected_historical_bytes('AGENTS.md', (ROOT / 'AGENTS.md').read_bytes())
+    return _protected_historical_bytes('AGENTS.md', _pinned_path('AGENTS.md').read_bytes())
 
 # P09's one post-D2 reader-consumer addition is an exact successor to the
 # protected C2B2 boundary oracle, not a replacement of its historical rules.
@@ -410,7 +419,7 @@ def test_p09_exact_post_d2_reader_consumer_successor_preserves_predecessor() -> 
 
 def test_p09_active_cancel_successor_reconstructs_original_protected_identity() -> None:
     relative_path = 'tests/test_c2b2_development_row_value_boundaries.py'
-    current = (ROOT / relative_path).read_bytes()
+    current = _pinned_path(relative_path).read_bytes()
     assert (len(current), hashlib.sha256(current).hexdigest()) == _RW0_ACTIVE_CANCEL_PRE_EFFECT_P09_IDENTITY
     addition = _RW0_ACTIVE_CANCEL_PRE_EFFECT_P09_ADDITION
     assert (len(addition), hashlib.sha256(addition).hexdigest()) == _RW0_ACTIVE_CANCEL_PRE_EFFECT_P09_ADDITION_IDENTITY
@@ -434,7 +443,7 @@ def test_p09_active_cancel_successor_reconstructs_original_protected_identity() 
 ))
 def test_p09_active_cancel_successor_rejects_changed_bytes(specimen: str) -> None:
     relative_path = 'tests/test_c2b2_development_row_value_boundaries.py'
-    current = (ROOT / relative_path).read_bytes()
+    current = _pinned_path(relative_path).read_bytes()
     addition = _RW0_ACTIVE_CANCEL_PRE_EFFECT_P09_ADDITION
     offset = _RW0_ACTIVE_CANCEL_PRE_EFFECT_P09_INSERT_OFFSET
     predecessor = current[:offset] + current[offset + len(addition):]
@@ -497,7 +506,7 @@ def _assert_single_literal_protected_rows_source(source: str) -> tuple:
 
 def _assert_regular_mode_0644(row_id: str, relative_path: str) -> None:
     try:
-        metadata = (ROOT / relative_path).lstat()
+        metadata = _pinned_path(relative_path).lstat()
     except OSError:
         raise AssertionError(f"{row_id}:required_path") from None
     if not stat.S_ISREG(metadata.st_mode):
@@ -512,7 +521,7 @@ def _assert_exact_content_identity(
     expected_size: int,
     expected_sha256: str,
 ) -> None:
-    path = ROOT / relative_path
+    path = _pinned_path(relative_path)
     try:
         metadata = path.lstat()
     except OSError:
@@ -913,7 +922,7 @@ def test_owner_and_five_status_projections_are_visible_unique_and_synchronized()
         '.docs/worker-execution-boundary.md',
     ):
         _rw0_c2_current_drift_predecessor(
-            relative, (ROOT / relative).read_bytes())
+            relative, _pinned_path(relative).read_bytes())
 
     owner_mutants = (
         owner.replace(OWNER_END, OWNER_END + "\ntrailing visible owner prose"),
@@ -1276,7 +1285,7 @@ def _guard_replacement_semantic_evidence():
         pid, path, _size, _sha, classes, purpose = row
         if pid not in ('P08', 'P11', 'P12', 'P13'):
             continue
-        data = _protected_historical_bytes(path, (ROOT / path).read_bytes())
+        data = _protected_historical_bytes(path, _pinned_path(path).read_bytes())
         identity = (len(data), hashlib.sha256(data).hexdigest())
         compact = ' '.join(data.decode('utf-8').split())
         evidence[pid] = {
@@ -1968,7 +1977,7 @@ def test_subordinate_appended_owner_status_rejects_missing_and_outside_changes(o
                       b'<!-- SECTION41_POST_D2_CUMULATIVE_LOCAL_COMMIT_STATUS_END -->'),
     }
     path, addition, identity, begin, end = paths[owner]
-    current = (ROOT / path).read_bytes()
+    current = _pinned_path(path).read_bytes()
     prior = _assert_exact_appended_owner_status(current, addition, identity, begin, end)
     for changed, boundary in ((prior, 'owner:successor_count'),
                               (current + addition, 'owner:successor_count'),

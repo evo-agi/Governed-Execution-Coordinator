@@ -508,8 +508,10 @@ def test_public_mutation_methods_remain_unavailable_and_contact_no_sqlite() -> N
 
 
 def test_docs_cross_reference_b3c1a_b3c1b_and_no_mutation_or_migration_exists() -> None:
+    # AGENTS.md now holds only the repository rules; its B3c1 status entry is in
+    # its record as of commit aa8104f, kept unchanged in history/.
     for path in (
-        "AGENTS.md",
+        "history/agents-md-at-aa8104f.md",
         "README.md",
         ".docs/architecture.md",
         ".docs/durable-state-model.md",
@@ -524,7 +526,7 @@ def test_docs_cross_reference_b3c1a_b3c1b_and_no_mutation_or_migration_exists() 
         assert (
             ".docs/b3c1-prerequisite-contract.md" in normalized
             or ".docs/b3c1a-writer-session-authority.md" in normalized
-            or path in {"AGENTS.md", "README.md"}
+            or path in {"history/agents-md-at-aa8104f.md", "README.md"}
         )
 
     source = "\n".join(_source_files().values())
